@@ -88,7 +88,6 @@
         const t = 1.0 + i * 0.01;
         const u = Math.PI * (gamma(t) + 1) / t + C_val;
         const y = -Math.pow(Math.sin(u), 2) / Math.cosh(t);
-        // تحويل الناتج إلى مؤشر بكسل
         return Math.abs(Math.floor(y * 10000)) % totalPixels;
     }
 
@@ -121,19 +120,23 @@
                 const data = imgData.data;
                 const totalPixels = data.length / 4;
 
-                // تحويل النص إلى بتات
-                const binaryText = text.split('').map(char => char.charCodeAt(0).toString(2).padStart(8, '0')).join('') + '00000000'; // إنهاء
+                // ✅ الإصلاح: استخدام TextEncoder لتحويل النص إلى UTF-8
+                const textEncoder = new TextEncoder();
+                const bytes = textEncoder.encode(text);
+                let binaryText = '';
+                for (let i = 0; i < bytes.length; i++) {
+                    binaryText += bytes[i].toString(2).padStart(8, '0');
+                }
+                binaryText += '00000000'; // إنهاء
                 
                 if (binaryText.length > totalPixels) {
                     return alert("الصورة صغيرة جداً لإخفاء هذا النص!");
                 }
 
-                // إخفاء البتات في القنوات الزرقاء (LSB) بناءً على المعادلة
+                // إخفاء البتات
                 for (let i = 0; i < binaryText.length; i++) {
                     const pixelIndex = getPixelIndex(i, C_val, totalPixels);
                     const dataIndex = pixelIndex * 4 + 2; // القناة الزرقاء
-                    
-                    // نجعل الرقم زوجياً إذا كان البت 0، وفردياً إذا كان 1
                     data[dataIndex] = (data[dataIndex] & 254) | parseInt(binaryText[i]);
                 }
 
@@ -171,22 +174,26 @@
                     const dataIndex = pixelIndex * 4 + 2;
                     binaryText += (data[dataIndex] & 1).toString();
                     
-                    // التحقق من وجود 8 بتات وإذا كانت صفراً (نهاية النص)
                     if (binaryText.length % 8 === 0 && binaryText.length > 0) {
                         const byte = binaryText.slice(-8);
                         if (byte === '00000000') {
-                            binaryText = binaryText.slice(0, -8); // إزالة بت النهاية
+                            binaryText = binaryText.slice(0, -8);
                             break;
                         }
                     }
                 }
 
-                // تحويل البتات إلى نص
-                let resultText = '';
+                // ✅ الإصلاح: استخدام TextDecoder لتحويل البايتات إلى نص
+                const bytesArray = [];
                 for (let i = 0; i < binaryText.length; i += 8) {
                     const byte = binaryText.slice(i, i + 8);
-                    resultText += String.fromCharCode(parseInt(byte, 2));
+                    if (byte.length === 8) {
+                        bytesArray.push(parseInt(byte, 2));
+                    }
                 }
+                
+                const textDecoder = new TextDecoder('utf-8');
+                const resultText = textDecoder.decode(new Uint8Array(bytesArray));
 
                 document.getElementById('extractResult').style.display = 'block';
                 if (resultText.trim() === '') {
