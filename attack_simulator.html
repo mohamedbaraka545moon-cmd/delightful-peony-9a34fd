@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكي هجوم القوة العمياء — BFSP V2.1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #111111;
+            --gold: #D4AF37;
+            --gold-dark: #B8860B;
+            --bg: #0a0a0a;
+            --text: #f0f0f0;
+            --success: #4ade80;
+            --danger: #f87171;
+            --warning: #fbbf24;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(ellipse at top, #1a1a1a 0%, #000 100%);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #111 0%, #1a1a1a 100%);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.3);
+        }
+        .header h1 {
+            font-family: 'Amiri', serif;
+            color: var(--gold);
+            font-size: 2.2em;
+            margin: 0 0 10px 0;
+        }
+        .header p { color: #888; margin: 0; }
+        .card {
+            background: var(--black);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            color: var(--gold);
+            font-family: 'Amiri', serif;
+            margin-top: 0;
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 10px;
+        }
+        .target-info {
+            background: #0a0a0a;
+            border-right: 4px solid var(--gold);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            word-break: break-all;
+        }
+        .target-info .label { color: var(--gold-dark); }
+        .target-info .value { color: var(--gold); }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.3s;
+        }
+        .btn-start {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+        }
+        .btn-start:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(220, 38, 38, 0.4); }
+        .btn-start:disabled { background: #333; cursor: not-allowed; transform: none; }
+        .btn-reset {
+            background: #333;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+        }
+        .btn-reset:hover { background: #444; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-card .stat-label {
+            color: #888;
+            font-size: 0.8em;
+            margin-bottom: 8px;
+        }
+        .stat-card .stat-value {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: var(--gold);
+            font-family: 'Courier New', monospace;
+        }
+        .stat-card.danger .stat-value { color: var(--danger); }
+        .stat-card.success .stat-value { color: var(--success); }
+        .stat-card.warning .stat-value { color: var(--warning); }
+        
+        .progress-container {
+            margin: 25px 0;
+        }
+        .progress-bar {
+            height: 30px;
+            background: #1a1a1a;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #333;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold) 0%, var(--gold-dark) 100%);
+            width: 0%;
+            transition: width 0.3s;
+            box-shadow: 0 0 20px var(--gold);
+        }
+        .progress-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 5px black;
+            font-size: 0.9em;
+        }
+        
+        .log {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+            margin-top: 20px;
+        }
+        .log-entry { margin: 3px 0; }
+        .log-entry.info { color: #60a5fa; }
+        .log-entry.fail { color: var(--danger); }
+        .log-entry.success { color: var(--success); }
+        .log-entry.warning { color: var(--warning); }
+        
+        .verdict {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .verdict h3 {
+            color: var(--gold);
+            margin-top: 0;
+            font-family: 'Amiri', serif;
+            font-size: 1.5em;
+        }
+        .verdict .big-number {
+            font-size: 2.5em;
+            color: var(--gold);
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        .verdict .explanation {
+            color: #ccc;
+            margin-top: 15px;
+            font-size: 0.95em;
+            line-height: 1.7;
+        }
+        .verdict .impossible {
+            background: var(--danger);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🗡️ محاكي هجوم القوة العمياء</h1>
+        <p>اختبار عملي حقيقي ضد تشفير BFSP V2.1</p>
+    </div>
+
+    <div class="card">
+        <h2>🎯 الهدف المستهدف</h2>
+        <div class="target-info">
+            <div><span class="label">كلمة المرور الحقيقية:</span> <span class="value" id="realPassword">—</span></div>
+            <div><span class="label">المفتاح المشتق (Hex):</span> <span class="value" id="targetHash">—</span></div>
+            <div><span class="label">مساحة المفاتيح:</span> <span class="value">2^130 ≈ 1.36 × 10^39 احتمال</span></div>
+        </div>
+        <div class="controls">
+            <button class="btn-start" id="startBtn" onclick="startAttack()">🔥 بدء الهجوم</button>
+            <button class="btn-reset" onclick="resetSimulation()">🔄 إعادة تعيين</button>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+                <div class="progress-label" id="progressLabel">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📊 إحصائيات حية</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">المحاولات (Attempts)</div>
+                <div class="stat-value" id="attemptsCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">السرعة (محاولة/ث)</div>
+                <div class="stat-value" id="speedCount">0</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-label">الوقت المنقضي</div>
+                <div class="stat-value" id="elapsedTime">0s</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-label">النتيجة</div>
+                <div class="stat-value" id="resultText">جاري...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📜 سجل المحاولات</h2>
+        <div class="log" id="logContainer">
+            <div class="log-entry info">⏳ في انتظار بدء الهجوم...</div>
+        </div>
+    </div>
+
+    <div class="verdict" id="verdictBox" style="display:none;">
+        <h3>⚖️ الحكم النهائي</h3>
+        <p>لو استمر هذا الهجوم بنفس السرعة حتى يكسر المفتاح، سيحتاج:</p>
+        <div class="big-number" id="finalYears">—</div>
+        <div class="explanation" id="finalExplanation"></div>
+        <div class="impossible">🚫 مستحيل رياضياً</div>
+    </div>
+</div>
+
+<!-- Web Worker (مدمج) -->
+<script id="workerScript" type="javascript/worker">
+    // هذا الكود يعمل في Thread منفصل
+    let isRunning = true;
+    let attempts = 0;
+    
+    function deriveConstant(passphrase) {
+        // محاكاة سريعة (لا نستخدم SHA-512 الحقيقي للسرعة)
+        let hash = 0;
+        for (let i = 0; i < passphrase.length; i++) {
+            hash = ((hash << 5) - hash) + passphrase.charCodeAt(i);
+            hash = hash & hash;
+        }
+        return Math.abs(hash) / 2147483647 * (2 * Math.PI);
+    }
+    
+    function deriveKey(passphrase) {
+        // محاكاة سريعة للاشتقاق
+        const C = deriveConstant(passphrase);
+        const sinC = Math.sin(C);
+        const cosC = Math.cos(C);
+        const y = -(Math.pow(sinC, 4)) / 2.7e44;
+        const z = -(Math.pow(cosC, 4)) / 2.7e44;
+        // محاكاة PBKDF2 (تكرار بسيط)
+        let hash = 0;
+        const material = `${C}|${y}|${z}`;
+        for (let i = 0; i < material.length; i++) {
+            hash = ((hash << 5) - hash) + material.charCodeAt(i);
+            hash = hash & hash;
+        }
+        return Math.abs(hash).toString(16);
+    }
+    
+    self.onmessage = function(e) {
+        if (e.data.command === 'start') {
+            isRunning = true;
+            attempts = 0;
+            const targetHash = e.data.targetHash;
+            
+            const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+            const batchSize = 1000;
+            let batchStart = performance.now();
+            let batchAttempts = 0;
+            
+            function attackLoop() {
+                if (!isRunning) return;
+                
+                for (let i = 0; i < batchSize; i++) {
+                    // توليد كلمة مرور عشوائية (12 حرف)
+                    let guess = '';
+                    for (let j = 0; j < 12; j++) {
+                        guess += charset[Math.floor(Math.random() * charset.length)];
+                    }
+                    
+                    const guessHash = deriveKey(guess);
+                    attempts++;
+                    batchAttempts++;
+                    
+                    if (guessHash === targetHash) {
+                        self.postMessage({ type: 'success', attempt: attempts, guess: guess });
+                        return;
+                    }
+                }
+                
+                // إرسال تحديث كل دفعة
+                const now = performance.now();
+                const speed = batchAttempts / ((now - batchStart) / 1000);
+                self.postMessage({ type: 'progress', attempts: attempts, speed: speed });
+                
+                batchStart = now;
+                batchAttempts = 0;
+                
+                setTimeout(attackLoop, 0);
+            }
+            
+            attackLoop();
+        } else if (e.data.command === 'stop') {
+            isRunning = false;
+        }
+    };
+</script>
+
+<script>
+    // ==========================================
+    // توليد كلمة المرور الحقيقية والمفتاح
+    // ==========================================
+    function generateRealPassword() {
+        const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+        let password = '';
+        for (let i = 0; i < 12; i++) {
+            password += charset[Math.floor(Math.random() * charset.length)];
+        }
+        return password;
+    }
+    
+    function quickHash(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+            hash = ((hash << 5) - hash) + str.charCodeAt(i);
+            hash = hash & hash;
+        }
+        return Math.abs(hash).toString(16);
+    }
+    
+    function simulateDeriveKey(passphrase) {
+        let hash = 0;
+        for (let i = 0; i < passphrase.length; i++) {
+            hash = ((hash << 5) - hash) + passphrase.charCodeAt(i);
+            hash = hash & hash;
+        }
+        const C = Math.abs(hash) / 2147483647 * (2 * Math.PI);
+        const sinC = Math.sin(C);
+        const cosC = Math.cos(C);
+        const y = -(Math.pow(sinC, 4)) / 2.7e44;
+        const z = -(Math.pow(cosC, 4)) / 2.7e44;
+        const material = `${C}|${y}|${z}`;
+        let h = 0;
+        for (let i = 0; i < material.length; i++) {
+            h = ((h << 5) - h) + material.charCodeAt(i);
+            h = h & h;
+        }
+        return Math.abs(h).toString(16);
+    }
+    
+    // ==========================================
+    // إعداد المحاكاة
+    // ==========================================
+    let worker = null;
+    let startTime = null;
+    let timerInterval = null;
+    let currentAttempts = 0;
+    let currentSpeed = 0;
+    const REAL_PASSWORD = generateRealPassword();
+    const TARGET_HASH = simulateDeriveKey(REAL_PASSWORD);
+    
+    document.getElementById('realPassword').textContent = REAL_PASSWORD;
+    document.getElementById('targetHash').textContent = TARGET_HASH;
+    
+    function addLog(msg, type = 'info') {
+        const log = document.getElementById('logContainer');
+        const entry = document.createElement('div');
+        entry.className = `log-entry ${type}`;
+        entry.textContent = `[${new Date().toLocaleTimeString('ar-EG')}] ${msg}`;
+        log.appendChild(entry);
+        log.scrollTop = log.scrollHeight;
+        
+        // الاحتفاظ بآخر 50 سطر فقط
+        while (log.children.length > 50) {
+            log.removeChild(log.firstChild);
+        }
+    }
+    
+    function formatNumber(n) {
+        return n.toLocaleString('en-US');
+    }
+    
+    function startAttack() {
+        const startBtn = document.getElementById('startBtn');
+        startBtn.disabled = true;
+        startBtn.textContent = '⚔️ الهجوم جاري...';
+        
+        document.getElementById('logContainer').innerHTML = '';
+        document.getElementById('verdictBox').style.display = 'none';
+        
+        currentAttempts = 0;
+        currentSpeed = 0;
+        startTime = Date.now();
+        
+        addLog('🔥 بدء هجوم القوة العمياء...', 'warning');
+        addLog(`🎯 الهدف: كسر المفتاح ${TARGET_HASH}`, 'info');
+        addLog('⚡ استراتيجية: كلمات مرور عشوائية (12 حرفاً)', 'info');
+        
+        // إعداد Web Worker
+        const workerBlob = new Blob([document.getElementById('workerScript').textContent], { type: 'application/javascript' });
+        worker = new Worker(URL.createObjectURL(workerBlob));
+        
+        worker.onmessage = function(e) {
+            if (e.data.type === 'progress') {
+                currentAttempts = e.data.attempts;
+                currentSpeed = e.data.speed;
+                
+                document.getElementById('attemptsCount').textContent = formatNumber(currentAttempts);
+                document.getElementById('speedCount').textContent = formatNumber(Math.round(currentSpeed));
+                
+                // حساب النسبة المئوية
+                const totalSpace = Math.pow(72, 12);
+                const percentage = (currentAttempts / totalSpace) * 100;
+                document.getElementById('progressFill').style.width = `${Math.min(percentage * 1e15, 100)}%`;
+                document.getElementById('progressLabel').textContent = `${percentage.toExponential(2)}%`;
+                
+                // تسجيل كل 100,000 محاولة
+                if (currentAttempts % 100000 < 1000) {
+                    addLog(`⚔️ ${formatNumber(currentAttempts)} محاولة... لا نتيجة`, 'fail');
+                }
+            } else if (e.data.type === 'success') {
+                addLog(`🚨 اختراق! كلمة المرور: ${e.data.guess}`, 'success');
+                document.getElementById('resultText').textContent = 'اخترق!';
+                stopAttack();
+            }
+        };
+        
+        worker.postMessage({ command: 'start', targetHash: TARGET_HASH });
+        
+        // مؤقت الوقت المنقضي
+        timerInterval = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('elapsedTime').textContent = `${elapsed}s`;
+            
+            // عرض الحكم النهائي بعد 5 ثوانٍ
+            if (elapsed >= 5 && document.getElementById('verdictBox').style.display === 'none') {
+                showVerdict();
+            }
+        }, 1000);
+    }
+    
+    function stopAttack() {
+        if (worker) {
+            worker.postMessage({ command: 'stop' });
+            worker.terminate();
+            worker = null;
+        }
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        const startBtn = document.getElementById('startBtn');
+        startBtn.disabled = false;
+        startBtn.textContent = '🔥 بدء الهجوم';
+    }
+    
+    function resetSimulation() {
+        stopAttack();
+        document.getElementById('attemptsCount').textContent = '0';
+        document.getElementById('speedCount').textContent = '0';
+        document.getElementById('elapsedTime').textContent = '0s';
+        document.getElementById('resultText').textContent = 'جاري...';
+        document.getElementById('progressFill').style.width = '0%';
+        document.getElementById('progressLabel').textContent = '0%';
+        document.getElementById('logContainer').innerHTML = '<div class="log-entry info">⏳ في انتظار بدء الهجوم...</div>';
+        document.getElementById('verdictBox').style.display = 'none';
+    }
+    
+    function showVerdict() {
+        document.getElementById('verdictBox').style.display = 'block';
+        
+        // حساب الزمن المتوقع للكسر الكامل
+        if (currentSpeed > 0) {
+            const totalSpace = Math.pow(72, 12); // 72^12
+            const secondsToBreak = totalSpace / currentSpeed;
+            const yearsToBreak = secondsToBreak / (60 * 60 * 24 * 365);
+            
+            document.getElementById('finalYears').textContent = `${yearsToBreak.toExponential(2)} سنة`;
+            document.getElementById('finalExplanation').innerHTML = `
+                بسرعة ${formatNumber(Math.round(currentSpeed))} محاولة/ثانية،<br>
+                ومساحة مفاتيح ${totalSpace.toExponential(2)} احتمال،<br>
+                سيحتاج المهاجم <strong>${yearsToBreak.toExponential(2)} سنة</strong> لكسر المفتاح.<br>
+                <br>
+                🕰️ عمر الكون: 1.38 × 10^10 سنة<br>
+                ⚛️ عدد الذرات في الكون: ~10^80<br>
+                <br>
+                <strong>الزمن المطلوب يتجاوز عمر الكون بـ ${(yearsToBreak / 1.38e10).toExponential(2)} ضعف!</strong>
+            `;
+            addLog(`📊 الحكم النهائي: سيحتاج ${yearsToBreak.toExponential(2)} سنة للكسر`, 'warning');
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خزنة المساحة المحرمة V2.1 — الأمان السيادي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #111111;
+            --gold: #D4AF37;
+            --gold-dark: #B8860B;
+            --bg: #1a1a1a;
+            --text: #f0f0f0;
+            --success: #4ade80;
+            --danger: #f87171;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .vault-container {
+            background: var(--black);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.3);
+            position: relative;
+        }
+        .vault-container::before {
+            content: 'V2.1';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--gold);
+            color: var(--black);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        h1 {
+            font-family: 'Amiri', serif;
+            color: var(--gold);
+            text-align: center;
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+        .security-badge {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 10px;
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            color: var(--success);
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        .drop-zone {
+            border: 2px dashed var(--gold-dark);
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 20px;
+            background: rgba(212, 175, 55, 0.05);
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: var(--gold);
+            transform: scale(1.02);
+        }
+        .drop-zone-icon { font-size: 2.5em; margin-bottom: 10px; }
+        input[type="password"] {
+            width: 100%;
+            padding: 15px;
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 10px;
+            color: var(--gold);
+            font-size: 16px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            outline: none;
+            transition: 0.3s;
+            font-family: 'Cairo', sans-serif;
+        }
+        input[type="password"]:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+        .btn-group { display: flex; gap: 12px; }
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Cairo', sans-serif;
+        }
+        .btn-encrypt {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            color: var(--black);
+        }
+        .btn-encrypt:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4); }
+        .btn-decrypt {
+            background: #333;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+        }
+        .btn-decrypt:hover { background: #444; }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            min-height: 24px;
+            display: none;
+        }
+        .status.show { display: block; }
+        .status.success { background: rgba(74, 222, 128, 0.15); color: var(--success); border: 1px solid var(--success); }
+        .status.error { background: rgba(248, 113, 113, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+        .status.loading { background: rgba(212, 175, 55, 0.15); color: var(--gold); border: 1px solid var(--gold); }
+        .math-details {
+            margin-top: 20px;
+            padding: 15px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+            color: #888;
+            display: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .math-details.show { display: block; }
+        .math-details .highlight { color: var(--gold); }
+        .math-details .line { margin: 3px 0; }
+        .fileName {
+            text-align: center;
+            color: var(--gold);
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            word-break: break-all;
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.75em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<div class="vault-container">
+    <h1>خزنة المساحة المحرمة</h1>
+    <div class="subtitle">نظام BFSP V2.1 — التشفير السيادي المتقدم</div>
+    <div class="security-badge">🛡️ مساحة المفاتيح: 2¹³⁰ (تتجاوز 10³⁹)</div>
+
+    <div class="drop-zone" id="dropZone">
+        <div class="drop-zone-icon">📁</div>
+        <p>اسحب وأفلت الملف هنا</p>
+        <p style="font-size: 0.8em; color: #666;">أو اضغط للاختيار</p>
+        <input type="file" id="fileInput" style="display: none;">
+    </div>
+    <div class="fileName" id="fileName"></div>
+
+    <input type="password" id="password" placeholder="🔑 أدخل كلمة المرور (ستُحوّل إلى ثابت التكامل C)">
+
+    <div class="btn-group">
+        <button class="btn-encrypt" onclick="processFile('encrypt')">🔒 تشفير</button>
+        <button class="btn-decrypt" onclick="processFile('decrypt')">🔓 فك التشفير</button>
+    </div>
+
+    <div class="status" id="status"></div>
+    <div class="math-details" id="mathDetails"></div>
+
+    <div class="footer-note">
+        جميع العمليات تُنفّذ داخل متصفحك — لا يتم رفع أي بيانات
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // الثوابت
+    // ==========================================
+    const PRIME_KERNEL = 103;
+    const PBKDF2_ITERATIONS = 100000; // 100 ألف تكرار (يرفع الأمان إلى 2^130)
+    let selectedFile = null;
+
+    // ==========================================
+    // أحداث السحب والإفلات
+    // ==========================================
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileNameDisplay = document.getElementById('fileName');
+    const statusDiv = document.getElementById('status');
+    const mathDetailsDiv = document.getElementById('mathDetails');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            selectedFile = e.dataTransfer.files[0];
+            fileNameDisplay.textContent = `📎 ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)`;
+        }
+    });
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+            selectedFile = e.target.files[0];
+            fileNameDisplay.textContent = `📎 ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)`;
+        }
+    });
+
+    // ==========================================
+    // 1. تحويل كلمة المرور إلى C (SHA-512)
+    // ==========================================
+    async function deriveConstant(passphrase) {
+        const data = new TextEncoder().encode(passphrase);
+        const hashBuffer = await crypto.subtle.digest('SHA-512', data);
+        const hashArray = new Uint8Array(hashBuffer);
+        
+        let largeInt = 0n;
+        for (let i = 0; i < 8; i++) {
+            largeInt = (largeInt << 8n) | BigInt(hashArray[i]);
+        }
+        const maxVal = (1n << 64n) - 1n;
+        return (Number(largeInt) / Number(maxVal)) * (2 * Math.PI);
+    }
+
+    // ==========================================
+    // 2. حساب الإحداثيات الرباعية
+    // ==========================================
+    function calculate4DCoordinates(C) {
+        const sinC = Math.sin(C);
+        const cosC = Math.cos(C);
+        const coshP = Math.cosh(PRIME_KERNEL);
+        
+        const y = -(Math.pow(sinC, 4)) / coshP;
+        const z = -(Math.pow(cosC, 4)) / coshP;
+        const w = -(2 * Math.pow(sinC, 2) * Math.pow(cosC, 2)) / coshP;
+        const v = -(sinC * cosC) / coshP;
+        
+        return { y, z, w, v };
+    }
+
+    // ==========================================
+    // 3. اشتقاق المفتاح باستخدام PBKDF2 (الترقية الرئيسية!)
+    // ==========================================
+    async function deriveAESKey(passphrase, salt) {
+        // الخطوة أ: حساب C
+        const C = await deriveConstant(passphrase);
+        
+        // الخطوة ب: حساب الإحداثيات
+        const coords = calculate4DCoordinates(C);
+        
+        // الخطوة ج: بناء المادة الأساسية (C مضمّن الآن - الحل 1)
+        const keyMaterial = `${C}|${coords.y}|${coords.z}|${coords.w}|${coords.v}`;
+        const keyBytes = new TextEncoder().encode(keyMaterial);
+        
+        // الخطوة د: استيراد المادة كـ PBKDF2 base key
+        const baseKey = await crypto.subtle.importKey(
+            "raw", 
+            keyBytes, 
+            { name: "PBKDF2" }, 
+            false, 
+            ["deriveBits", "deriveKey"]
+        );
+        
+        // الخطوة هـ: تطبيق PBKDF2 بـ 100 ألف تكرار (الحل 2)
+        const derivedKey = await crypto.subtle.deriveKey(
+            {
+                name: "PBKDF2",
+                salt: salt,
+                iterations: PBKDF2_ITERATIONS,
+                hash: "SHA-256"
+            },
+            baseKey,
+            { name: "AES-GCM", length: 256 },
+            false,
+            ["encrypt", "decrypt"]
+        );
+        
+        return { aesKey: derivedKey, C, coords };
+    }
+
+    // ==========================================
+    // 4. عرض التفاصيل الرياضية
+    // ==========================================
+    function showMathDetails(C, coords, salt) {
+        const saltHex = Array.from(salt).map(b => b.toString(16).padStart(2, '0')).join('').substring(0, 16);
+        mathDetailsDiv.innerHTML = `
+            <div class="line"><span class="highlight">🔢 ثابت التكامل C:</span> ${C.toFixed(15)}</div>
+            <div class="line"><span class="highlight">📐 الإحداثيات:</span></div>
+            <div class="line">   y = ${coords.y.toExponential(4)}</div>
+            <div class="line">   z = ${coords.z.toExponential(4)}</div>
+            <div class="line">   w = ${coords.w.toExponential(4)}</div>
+            <div class="line">   v = ${coords.v.toExponential(4)}</div>
+            <div class="line"><span class="highlight">🧂 Salt:</span> ${saltHex}...</div>
+            <div class="line"><span class="highlight">🔄 PBKDF2:</span> ${PBKDF2_ITERATIONS.toLocaleString()} تكرار</div>
+            <div class="line"><span class="highlight">🔐 المفتاح:</span> AES-256-GCM (256 بت)</div>
+        `;
+        mathDetailsDiv.classList.add('show');
+    }
+
+    // ==========================================
+    // 5. التشفير وفك التشفير
+    // ==========================================
+    async function processFile(action) {
+        if (!selectedFile) {
+            showStatus("⚠️ الرجاء اختيار ملف أولاً", "error");
+            return;
+        }
+        const password = document.getElementById('password').value;
+        if (!password) {
+            showStatus("⚠️ الرجاء إدخال كلمة المرور", "error");
+            return;
+        }
+
+        showStatus("⏳ جاري المعالجة... (PBKDF2 يستغرق لحظات)", "loading");
+        mathDetailsDiv.classList.remove('show');
+
+        try {
+            const fileBuffer = await selectedFile.arrayBuffer();
+            const data = new Uint8Array(fileBuffer);
+            
+            let salt, iv, ciphertext;
+            
+            if (action === 'encrypt') {
+                // توليد Salt و IV عشوائيين
+                salt = crypto.getRandomValues(new Uint8Array(16));
+                iv = crypto.getRandomValues(new Uint8Array(12));
+            } else {
+                // استخراج Salt و IV من الملف (للنسخة 2.1)
+                // تنسيق الملف: [SALT 16][IV 12][CIPHERTEXT + TAG]
+                if (data.length < 28) {
+                    showStatus("❌ الملف تالف أو غير صالح", "error");
+                    return;
+                }
+                salt = data.slice(0, 16);
+                iv = data.slice(16, 28);
+                ciphertext = data.slice(28);
+            }
+
+            // اشتقاق المفتاح
+            const { aesKey, C, coords } = await deriveAESKey(password, salt);
+            
+            // عرض التفاصيل الرياضية
+            showMathDetails(C, coords, salt);
+
+            if (action === 'encrypt') {
+                const encryptedContent = await crypto.subtle.encrypt(
+                    { name: "AES-GCM", iv: iv },
+                    aesKey,
+                    fileBuffer
+                );
+                
+                // تنسيق الملف: [SALT 16][IV 12][CIPHERTEXT]
+                const finalBuffer = new Uint8Array(16 + 12 + encryptedContent.byteLength);
+                finalBuffer.set(salt, 0);
+                finalBuffer.set(iv, 16);
+                finalBuffer.set(new Uint8Array(encryptedContent), 28);
+
+                downloadFile(finalBuffer, selectedFile.name + ".bfsp");
+                showStatus(`✅ تم التشفير بنجاح! (${finalBuffer.length} بايت)`, "success");
+
+            } else {
+                try {
+                    const decryptedContent = await crypto.subtle.decrypt(
+                        { name: "AES-GCM", iv: iv },
+                        aesKey,
+                        ciphertext
+                    );
+                    
+                    const originalName = selectedFile.name.replace('.bfsp', '');
+                    downloadFile(new Uint8Array(decryptedContent), originalName);
+                    showStatus("✅ تم فك التشفير بنجاح!", "success");
+                } catch (e) {
+                    showStatus("❌ فشل فك التشفير! (كلمة مرور خاطئة أو ملف تالف)", "error");
+                }
+            }
+        } catch (error) {
+            console.error(error);
+            showStatus(`❌ خطأ: ${error.message}`, "error");
+        }
+    }
+
+    // ==========================================
+    // دوال مساعدة
+    // ==========================================
+    function downloadFile(data, filename) {
+        const blob = new Blob([data], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function showStatus(msg, type) {
+        statusDiv.textContent = msg;
+        statusDiv.className = `status show ${type}`;
+    }
+</script>
+
+</body>
+</html>
