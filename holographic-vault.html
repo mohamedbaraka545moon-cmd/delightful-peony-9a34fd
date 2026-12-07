@@ -73,24 +73,51 @@
 </div>
 
 <script>
-    // دالة جاما
+    // ==========================================
+    // دالة جاما (تقريب Lanczos)
+    // ==========================================
     function gamma(z) {
         if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
-        const g = 7, C = [0.9999999999999999, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
-        z -= 1; let a = C[0];
+        const g = 7, C = [
+            0.9999999999999999, 
+            676.5203681218851, 
+            -1259.1392167224028, 
+            771.32342877765313, 
+            -176.61502916214059, 
+            12.507343278686905, 
+            -0.13857109526572012, 
+            9.9843695780195716e-6, 
+            1.5056327351493116e-7
+        ];
+        z -= 1; 
+        let a = C[0];
         const t = z + g + 0.5;
         for (let i = 1; i < g + 2; i++) a += C[i] / (z + i);
         return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * a;
     }
 
-    // توليد مسار حتمي للبكسلات
+    // ==========================================
+    // ✅ دالة جديدة: تمنع التصادم بين البكسلات
+    // ==========================================
+    let _cachedOffset = null;
+    let _cachedC = null;
+
     function getPixelIndex(i, C_val, totalPixels) {
-        const t = 1.0 + i * 0.01;
-        const u = Math.PI * (gamma(t) + 1) / t + C_val;
-        const y = -Math.pow(Math.sin(u), 2) / Math.cosh(t);
-        return Math.abs(Math.floor(y * 10000)) % totalPixels;
+        // احسب الإزاحة مرة واحدة فقط لكل قيمة C
+        if (_cachedC !== C_val) {
+            const t = 1.0 + C_val * 0.01;
+            const u = Math.PI * (gamma(t) + 1) / t + C_val;
+            const y = -Math.pow(Math.sin(u), 2) / Math.cosh(t);
+            _cachedOffset = Math.abs(Math.floor(y * 1000000)) % totalPixels;
+            _cachedC = C_val;
+        }
+        // استخدم بكسلات متتالية من الإزاحة — مستحيل يحصل تصادم
+        return (_cachedOffset + i) % totalPixels;
     }
 
+    // ==========================================
+    // التبديل بين التبويبات
+    // ==========================================
     function switchTab(tab) {
         document.getElementById('hidePanel').style.display = tab === 'hide' ? 'block' : 'none';
         document.getElementById('extractPanel').style.display = tab === 'extract' ? 'block' : 'none';
@@ -99,6 +126,9 @@
         });
     }
 
+    // ==========================================
+    // دالة الإخفاء
+    // ==========================================
     function hideData() {
         const file = document.getElementById('imageInput').files[0];
         const text = document.getElementById('secretText').value;
@@ -106,13 +136,18 @@
         
         if (!file || !text) return alert("اختر صورة واكتب نصاً سرياً");
 
+        // إعادة تعيين الكاش (لضمان حساب الإزاحة صح لكل صورة)
+        _cachedC = null;
+        _cachedOffset = null;
+
         const reader = new FileReader();
         reader.onload = (e) => {
             const img = new Image();
             img.onload = () => {
                 const canvas = document.getElementById('canvasHide');
                 canvas.style.display = 'block';
-                canvas.width = img.width; canvas.height = img.height;
+                canvas.width = img.width; 
+                canvas.height = img.height;
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0);
 
@@ -120,7 +155,7 @@
                 const data = imgData.data;
                 const totalPixels = data.length / 4;
 
-                // ✅ الإصلاح: استخدام TextEncoder لتحويل النص إلى UTF-8
+                // ✅ استخدام TextEncoder لتحويل النص إلى UTF-8
                 const textEncoder = new TextEncoder();
                 const bytes = textEncoder.encode(text);
                 let binaryText = '';
@@ -129,11 +164,12 @@
                 }
                 binaryText += '00000000'; // إنهاء
                 
+                // التحقق من السعة
                 if (binaryText.length > totalPixels) {
-                    return alert("الصورة صغيرة جداً لإخفاء هذا النص!");
+                    return alert(`الصورة صغيرة جداً!\n\nالنص يحتاج ${binaryText.length} بكسل، لكن الصورة بها ${totalPixels} بكسل فقط.\n\nاستخدم صورة أكبر.`);
                 }
 
-                // إخفاء البتات
+                // ✅ إخفاء البتات في القناة الزرقاء
                 for (let i = 0; i < binaryText.length; i++) {
                     const pixelIndex = getPixelIndex(i, C_val, totalPixels);
                     const dataIndex = pixelIndex * 4 + 2; // القناة الزرقاء
@@ -141,18 +177,32 @@
                 }
 
                 ctx.putImageData(imgData, 0, 0);
+                
                 document.getElementById('hideResult').style.display = 'block';
-                document.getElementById('hideResult').innerHTML = `✅ تم الإخفاء بنجاح!<br>احفظ الصورة بالضغط عليها بزر الماوس الأيمن واختيار "حفظ الصورة باسم".<br>تذكر: مفتاح الاستخراج هو C = ${C_val}`;
+                document.getElementById('hideResult').innerHTML = 
+                    `✅ تم الإخفاء بنجاح!<br>
+                    📊 عدد البتات المخفية: ${binaryText.length}<br>
+                    📐 سعة الصورة: ${totalPixels} بكسل<br>
+                    🔑 مفتاح الاستخراج: C = ${C_val}<br>
+                    <br>
+                    <strong style="color:#d4af37;">احفظ الصورة بالضغط عليها بزر الماوس الأيمن → "حفظ الصورة باسم"</strong>`;
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     }
 
+    // ==========================================
+    // دالة الاستخراج
+    // ==========================================
     function extractData() {
         const file = document.getElementById('extractImageInput').files[0];
         const C_val = parseFloat(document.getElementById('cExtract').value);
         if (!file) return alert("اختر الصورة المخفية");
+
+        // إعادة تعيين الكاش
+        _cachedC = null;
+        _cachedOffset = null;
 
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -160,7 +210,8 @@
             img.onload = () => {
                 const canvas = document.getElementById('canvasExtract');
                 canvas.style.display = 'block';
-                canvas.width = img.width; canvas.height = img.height;
+                canvas.width = img.width; 
+                canvas.height = img.height;
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0);
 
@@ -174,6 +225,7 @@
                     const dataIndex = pixelIndex * 4 + 2;
                     binaryText += (data[dataIndex] & 1).toString();
                     
+                    // التحقق من نهاية النص (8 بتات صفر)
                     if (binaryText.length % 8 === 0 && binaryText.length > 0) {
                         const byte = binaryText.slice(-8);
                         if (byte === '00000000') {
@@ -183,7 +235,7 @@
                     }
                 }
 
-                // ✅ الإصلاح: استخدام TextDecoder لتحويل البايتات إلى نص
+                // ✅ استخدام TextDecoder لتحويل البايتات إلى نص UTF-8
                 const bytesArray = [];
                 for (let i = 0; i < binaryText.length; i += 8) {
                     const byte = binaryText.slice(i, i + 8);
@@ -192,14 +244,28 @@
                     }
                 }
                 
-                const textDecoder = new TextDecoder('utf-8');
-                const resultText = textDecoder.decode(new Uint8Array(bytesArray));
+                let resultText = '';
+                try {
+                    const textDecoder = new TextDecoder('utf-8', { fatal: false });
+                    resultText = textDecoder.decode(new Uint8Array(bytesArray));
+                } catch (err) {
+                    resultText = '(فشل فك الترميز)';
+                }
 
                 document.getElementById('extractResult').style.display = 'block';
-                if (resultText.trim() === '') {
-                    document.getElementById('extractResult').innerHTML = `❌ لم يتم العثور على نص. تأكد من صحة المفتاح C.`;
+                if (resultText.trim() === '' || resultText.includes('\uFFFD')) {
+                    document.getElementById('extractResult').innerHTML = 
+                        `❌ لم يتم العثور على نص صالح.<br><br>
+                        <strong>الأسباب المحتملة:</strong><br>
+                        1. مفتاح C مختلف عن المستخدم في الإخفاء<br>
+                        2. الصورة تعرضت لضغط (JPEG بدل PNG)<br>
+                        3. النص لم يُخفَ في هذه الصورة`;
                 } else {
-                    document.getElementById('extractResult').innerHTML = `🔓 النص السري: <br><strong style="color:#fff;font-size:20px;">${resultText}</strong>`;
+                    document.getElementById('extractResult').innerHTML = 
+                        `🔓 <strong>النص السري:</strong><br>
+                        <strong style="color:#fff;font-size:20px;">${resultText}</strong><br>
+                        <br>
+                        <span style="color:#888;font-size:12px;">(عدد البايتات: ${bytesArray.length})</span>`;
                 }
             };
             img.src = e.target.result;
