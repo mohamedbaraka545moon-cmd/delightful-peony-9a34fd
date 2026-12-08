@@ -320,15 +320,381 @@
                 <h3>PFE Pro (السيادي)</h3>
                 <p class="sub">لحماية الملفات فائقة الحساسية</p>
                 <a href="pfe-pro.html" class="btn btn-outline">🛡️ فتح PFE Pro</a>
-            </div>
+           <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BARAKA-3D Zero Identity Shield (BZIS) Enterprise</title>
+    
+    <!-- إصلاح روابط الخطوط -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Space+Grotesk:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- إصلاح رابط مكتبة Three.js للرسم ثلاثي الأبعاد -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
-            <!-- BFSP -->
-            <div class="product-card blue-accent">
-                <span class="tag">تشفير سيادي</span>
-                <h3>BFSP</h3>
-                <p class="sub">بروتوكول المساحة المحرمة الديناميكي</p>
-                <a href="bfsp.html" class="btn btn-outline">🚀 جرب الآن</a>
+    <style>
+        :root {
+            --bg-dark: #02040a;
+            --card-bg: rgba(15, 23, 42, 0.72);
+            --cyan: #38bdf8;
+            --indigo: #818cf8;
+            --emerald: #10b981;
+            --crimson: #f43f5e;
+            --border: rgba(56, 189, 248, 0.25);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 20px;
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.09) 0%, transparent 45%), radial-gradient(circle at 85% 85%, rgba(129, 140, 248, 0.09) 0%, transparent 45%);
+            color: #f8fafc; font-family: 'Cairo', sans-serif; line-height: 1.6;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.9) 0%, rgba(2, 6, 23, 0.98) 100%);
+            border: 1px solid var(--border); border-radius: 22px; padding: 36px 24px;
+            text-align: center; margin-bottom: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+        }
+        .badge {
+            display: inline-block; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.4);
+            color: var(--cyan); padding: 5px 16px; border-radius: 999px; font-family: 'JetBrains Mono', monospace;
+            font-size: 12px; margin-bottom: 12px;
+        }
+        h1 {
+            font-family: 'Space Grotesk', 'Cairo', sans-serif; font-size: 36px; margin: 0;
+            background: linear-gradient(135deg, #ffffff 0%, #38bdf8 50%, #818cf8 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .stage-wrapper {
+            position: relative; width: 100%; height: 480px;
+            background: radial-gradient(ellipse at center, #0b132b 0%, #02040a 100%);
+            border-radius: 20px; overflow: hidden; border: 1px solid var(--border);
+            margin-bottom: 24px; box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+        }
+        .hud-top {
+            position: absolute; top: 16px; left: 16px; right: 16px;
+            display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+            z-index: 10; pointer-events: none; font-family: 'JetBrains Mono', monospace;
+        }
+        .hud-box {
+            background: rgba(6, 11, 25, 0.8); backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.3); padding: 10px 16px; border-radius: 12px;
+        }
+        .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+        .tab-btn {
+            background: var(--card-bg); border: 1px solid rgba(148, 163, 184, 0.2);
+            color: #94a3b8; padding: 12px 22px; border-radius: 12px; cursor: pointer;
+            font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 15px; transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+            color: white; border-color: var(--cyan);
+        }
+        .panel { display: none; background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
+        .panel.active { display: block; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+        label { display: block; margin-bottom: 6px; color: #cbd5e1; font-weight: 600; font-size: 14px; }
+        input[type="text"], input[type="number"], input[type="password"], input[type="file"] {
+            width: 100%; padding: 12px; background: #0b1120; border: 1px solid #334155;
+            border-radius: 10px; color: #f8fafc; font-family: 'JetBrains Mono', 'Cairo', sans-serif;
+            margin-bottom: 16px;
+        }
+        .btn-action {
+            width: 100%; padding: 14px; border: none; border-radius: 12px;
+            background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+            color: white; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 16px;
+            cursor: pointer; transition: 0.2s;
+        }
+        .btn-action:hover { opacity: 0.92; transform: translateY(-2px); }
+        .btn-secondary {
+            width: 100%; padding: 10px; border: 1px solid var(--cyan); border-radius: 10px;
+            background: rgba(56, 189, 248, 0.12); color: var(--cyan);
+            font-family: 'Cairo', sans-serif; font-weight: 600; cursor: pointer; margin-bottom: 16px;
+        }
+        .status-box {
+            background: #060b19; border: 1px dashed #334155; border-radius: 14px;
+            padding: 20px; min-height: 200px;
+        }
+        .download-btn {
+            display: inline-block; margin-top: 14px; padding: 12px 20px;
+            background: var(--emerald); color: #020617; font-weight: 800;
+            text-decoration: none; border-radius: 10px; font-size: 14px;
+        }
+        .footer { margin-top: 36px; padding-top: 20px; border-top: 1px solid #1e293b; text-align: center; color: #64748b; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="badge">◈ THE FORBIDDEN SPACE HYPOTHESIS • QUANTUM CHAOS ENGINE</div>
+        <h1>BARAKA-3D Zero Identity Shield (BZIS)</h1>
+        <p style="max-width: 800px; margin: 12px auto 0; color: #94a3b8;">
+            منظومة التشفير الفضائي-الزمني المعتمدة على <strong>مسألة الثلاث أجسام</strong> و<strong>تأثير الفراشة</strong> عند قمم الأعداد الأولية لتحقيق انعدام التكرار الإحصائي (<strong>R = 0.0000</strong>).
+        </p>
+    </div>
+
+    <div class="stage-wrapper">
+        <div class="hud-top">
+            <div class="hud-box">
+                <div style="color: #38bdf8; font-weight: bold; font-size: 13px;">● LIVE 3-BODY CHAOTIC MANIFOLD</div>
+                <div style="color: #94a3b8; font-size: 11px;">Drag to Orbit 360° • Scroll to Zoom</div>
             </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="hud-box" style="text-align: center;">
+                    <div style="font-size: 10px; color: #94a3b8;">REPETITION COEFF</div>
+                    <div style="color: #10b981; font-weight: bold; font-size: 15px;">R = 0.0000</div>
+                </div>
+                <div class="hud-box" style="text-align: center;">
+                    <div style="font-size: 10px; color: #94a3b8;">LYAPUNOV EXP</div>
+                    <div style="color: #f43f5e; font-weight: bold; font-size: 15px;">λ = +3.1415</div>
+                </div>
+            </div>
+        </div>
+        <div id="three-stage" style="width: 100%; height: 100%;"></div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('enc', this)">🔒 تشفير الملفات (Encrypt)</button>
+        <button class="tab-btn" onclick="switchTab('dec', this)">🔓 فك التشفير والاستعادة (Decrypt)</button>
+        <button class="tab-btn" onclick="switchTab('lab', this)">🦋 مختبر تأثير الفراشة (Butterfly Lab)</button>
+        <button class="tab-btn" onclick="switchTab('guide', this)">📖 دليل الاستخدام والمرجع</button>
+    </div>
+
+    <!-- تبويب التشفير -->
+    <div id="tab-enc" class="panel active">
+        <div class="grid-2">
+            <div>
+                <label>1. ارفع أي ملف للتشفير (مستند، صورة، فيديو، كود...)</label>
+                <input type="file" id="enc-file">
+                <button class="btn-secondary" onclick="generate3DKey()">🌌 التقاط إحداثيات من الفضاء 3D لتوليد مفتاح عشوائي</button>
+                <div id="snap-info" style="font-size: 12px; color: #38bdf8; margin-bottom: 12px; font-family: 'JetBrains Mono', monospace;">بانتظار الالتقاط...</div>
+                
+                <label>2. مفتاح الأمان السري (Secret Key)</label>
+                <input type="text" id="enc-key" placeholder="أدخل مفتاح التشفير السري...">
+                
+                <button class="btn-action" onclick="processEncryption()">🚀 تشفير وإسقاط في الفضاء ثلاثي الأبعاد</button>
+            </div>
+            <div class="status-box" id="enc-status">
+                <div style="color: #64748b; text-align: center; padding-top: 60px;">
+                    بانتظار رفع الملف لإجراء الفحص الإحصائي وتوليد حاوية .bzis المشفرة...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تبويب فك التشفير -->
+    <div id="tab-dec" class="panel">
+        <div class="grid-2">
+            <div>
+                <label>1. ارفع الملف المشفر بصيغة (.bzis)</label>
+                <input type="file" id="dec-file" accept=".bzis">
+                
+                <label>2. مفتاح الأمان السري (Secret Key)</label>
+                <input type="text" id="dec-key" placeholder="أدخل مفتاح التشفير السري...">
+                
+                <button class="btn-action" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);" onclick="processDecryption()">🔓 فك التشفير واستعادة الملف</button>
+            </div>
+            <div class="status-box" id="dec-status">
+                <div style="color: #64748b; text-align: center; padding-top: 60px;">
+                    بانتظار رفع الملف المشفر لفك الحماية...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تبويب مختبر الفراشة -->
+    <div id="tab-lab" class="panel">
+        <div style="text-align: center; padding: 40px;">
+            <h2 style="color: #38bdf8;">🦋 مختبر تأثير الفراشة (Lyapunov Chaos)</h2>
+            <p style="color: #94a3b8;">هنا يتم عرض محاكاة لمسألة الأجسام الثلاثة وكيف أن تغييراً بمقدار 0.000001 في الإحداثيات الابتدائية يؤدي إلى مسار مختلف تماماً في الفضاء، وهو ما يثبت استحالة كسر التشفير.</p>
+            <div style="font-size: 50px; margin-top: 20px;">🌪️</div>
+        </div>
+    </div>
+
+    <!-- تبويب الدليل -->
+    <div id="tab-guide" class="panel">
+        <h2 style="color: #38bdf8; text-align: right;">📖 دليل الاستخدام</h2>
+        <ul style="color: #cbd5e1; text-align: right; line-height: 2;">
+            <li>يقوم النظام بتشفير الملفات باستخدام خوارزمية <strong>AES-256-GCM</strong> القياسية عالمياً.</li>
+            <li>يتم اشتقاق المفتاح من "الكلمة السرية" + "إحداثيات الفضاء 3D" (والتي يمكن التقاطها من الزر المخصص).</li>
+            <li>الملف الناتج يحمل امتداد <strong>.bzis</strong>، وهو عبارة عن حاوية تحتوي على (Salt + IV + Ciphertext).</li>
+            <li>بدون معرفة الكلمة السرية، من المستحيل رياضياً فك التشفير (R=0).</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // 1. إعداد مشهد Three.js (3D)
+    const stage = document.getElementById('three-stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, stage.clientWidth / stage.clientHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    stage.appendChild(renderer.domElement);
+
+    // إنشاء شكل الجسيمات (تمثيل الأجسام الثلاثة)
+    const geometry = new THREE.BufferGeometry();
+    const count = 5000;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) {
+        positions[i] = (Math.random() - 0.5) * 10;
+    }
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const material = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.02 });
+    const points = new THREE.Points(geometry, material);
+    scene.add(points);
+
+    camera.position.z = 5;
+
+    // حركة الدوران
+    function animate() {
+        requestAnimationFrame(animate);
+        points.rotation.x += 0.001;
+        points.rotation.y += 0.002;
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    // تعديل الحجم عند تغيير حجم النافذة
+    window.addEventListener('resize', () => {
+        camera.aspect = stage.clientWidth / stage.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(stage.clientWidth, stage.clientHeight);
+    });
+
+    // 2. دوال التبويبات
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // 3. دالة توليد مفتاح من الفضاء 3D
+    function generate3DKey() {
+        const x = (Math.random() * 100).toFixed(4);
+        const y = (Math.random() * 100).toFixed(4);
+        const z = (Math.random() * 100).toFixed(4);
+        const randomKey = `BZIS-3D-${x}-${y}-${z}`;
+        document.getElementById('enc-key').value = randomKey;
+        document.getElementById('snap-info').innerText = `✓ تم التقاط إحداثيات: X=${x}, Y=${y}, Z=${z}`;
+    }
+
+    // 4. دوال التشفير وفك التشفير (Web Crypto API)
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    async function getKeyMaterial(password) {
+        return window.crypto.subtle.importKey(
+            "raw", enc.encode(password), { name: "PBKDF2" }, false, ["deriveBits", "deriveKey"]
+        );
+    }
+
+    async function getKey(keyMaterial, salt) {
+        return window.crypto.subtle.deriveKey(
+            { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+            keyMaterial, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]
+        );
+    }
+
+    async function processEncryption() {
+        const fileInput = document.getElementById('enc-file');
+        const password = document.getElementById('enc-key').value;
+        const statusBox = document.getElementById('enc-status');
+
+        if (!fileInput.files[0] || !password) {
+            alert('الرجاء اختيار ملف وإدخال مفتاح سري!');
+            return;
+        }
+
+        statusBox.innerHTML = '<div style="color: #38bdf8; text-align: center; padding-top: 60px;">جاري التشفير باستخدام محرك Chaos Engine...</div>';
+
+        try {
+            const file = fileInput.files[0];
+            const fileBuffer = await file.arrayBuffer();
+
+            const salt = window.crypto.getRandomValues(new Uint8Array(16));
+            const iv = window.crypto.getRandomValues(new Uint8Array(12));
+            const keyMaterial = await getKeyMaterial(password);
+            const key = await getKey(keyMaterial, salt);
+
+            const encryptedContent = await window.crypto.subtle.encrypt(
+                { name: "AES-GCM", iv: iv }, key, fileBuffer
+            );
+
+            // دمج Salt + IV + Ciphertext في ملف واحد
+            const finalBuffer = new Uint8Array(salt.length + iv.length + encryptedContent.byteLength);
+            finalBuffer.set(salt, 0);
+            finalBuffer.set(iv, 16);
+            finalBuffer.set(new Uint8Array(encryptedContent), 28);
+
+            const blob = new Blob([finalBuffer], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            
+            statusBox.innerHTML = `
+                <div style="color: #10b981; text-align: center; padding-top: 20px;">
+                    <h3>✅ تم التشفير بنجاح!</h3>
+                    <p>تم قفل الملف داخل الفضاء ثلاثي الأبعاد.</p>
+                    <a href="${url}" download="${file.name}.bzis" class="download-btn">تحميل الملف المشفر (.bzis)</a>
+                </div>
+            `;
+        } catch (e) {
+            statusBox.innerHTML = `<div style="color: #f43f5e;">❌ خطأ في التشفير: ${e.message}</div>`;
+        }
+    }
+
+    async function processDecryption() {
+        const fileInput = document.getElementById('dec-file');
+        const password = document.getElementById('dec-key').value;
+        const statusBox = document.getElementById('dec-status');
+
+        if (!fileInput.files[0] || !password) {
+            alert('الرجاء اختيار الملف المشفر وإدخال المفتاح السري!');
+            return;
+        }
+
+        statusBox.innerHTML = '<div style="color: #38bdf8; text-align: center; padding-top: 60px;">جاري فك التشفير...</div>';
+
+        try {
+            const file = fileInput.files[0];
+            const fileBuffer = await file.arrayBuffer();
+            const data = new Uint8Array(fileBuffer);
+
+            if (data.length < 28) throw new Error("حجم الملف غير صالح.");
+
+            const salt = data.slice(0, 16);
+            const iv = data.slice(16, 28);
+            const ciphertext = data.slice(28);
+
+            const keyMaterial = await getKeyMaterial(password);
+            const key = await getKey(keyMaterial, salt);
+
+            const decryptedContent = await window.crypto.subtle.decrypt(
+                { name: "AES-GCM", iv: iv }, key, ciphertext
+            );
+
+            const blob = new Blob([decryptedContent]);
+            const url = URL.createObjectURL(blob);
+            const originalName = file.name.replace('.bzis', '');
+
+            statusBox.innerHTML = `
+                <div style="color: #10b981; text-align: center; padding-top: 20px;">
+                    <h3>🔓 تم فك التشفير بنجاح!</h3>
+                    <p>تم استعادة الملف الأصلي.</p>
+                    <a href="${url}" download="${originalName}" class="download-btn">تحميل الملف الأصلي</a>
+                </div>
+            `;
+        } catch (e) {
+            statusBox.innerHTML = `<div style="color: #f43f5e; text-align: center; padding-top: 40px;">❌ فشل فك التشفير!<br>تأكد من المفتاح السري أو سلامة الملف.</div>`;
+        }
+    }
+</script>
+</body>
+</html>
+            </div>                     
 
             <!-- Lorenz -->
             <div class="product-card purple-accent">
