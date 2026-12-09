@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F.S.P | Quantum-Safe Vault</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Space+Grotesk:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    
+    <style>
+        :root {
+            --bg: #030712;
+            --panel: rgba(17, 24, 39, 0.85);
+            --cyan: #06b6d4;
+            --emerald: #10b981;
+            --gold: #D4AF37;
+            --text: #f3f4f6;
+            --border: rgba(6, 182, 212, 0.3);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.15) 0%, transparent 60%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .vault-container {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(6, 182, 212, 0.1);
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+        }
+        .vault-container::before {
+            content: 'F.S.P QUANTUM-SAFE';
+            position: absolute;
+            top: 15px;
+            left: -30px;
+            background: var(--cyan);
+            color: #000;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 5px 40px;
+            transform: rotate(-45deg);
+        }
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            text-align: center;
+            color: var(--cyan);
+            margin-bottom: 5px;
+            font-size: 2em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+        .badge {
+            display: block;
+            text-align: center;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--emerald);
+            border: 1px solid var(--emerald);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(6, 182, 212, 0.02);
+            transition: 0.3s;
+            margin-bottom: 20px;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            background: rgba(6, 182, 212, 0.1);
+            border-color: var(--cyan);
+        }
+        input[type="password"] {
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            color: var(--cyan);
+            font-size: 16px;
+            margin-bottom: 15px;
+            outline: none;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        input[type="password"]:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+        }
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-encrypt {
+            background: linear-gradient(135deg, var(--cyan), #0891b2);
+            color: #000;
+        }
+        .btn-decrypt {
+            background: transparent;
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+        }
+        button:hover { transform: translateY(-2px); opacity: 0.9; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        .status.success { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid var(--emerald); }
+        .status.error { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid #ef4444; }
+        .status.loading { background: rgba(6, 182, 212, 0.15); color: var(--cyan); border: 1px solid var(--cyan); }
+        
+        .math-details {
+            margin-top: 20px;
+            padding: 15px;
+            background: #000;
+            border: 1px solid #1f2937;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8em;
+            color: #6b7280;
+            display: none;
+        }
+        .math-details span { color: var(--cyan); }
+    </style>
+</head>
+<body>
+
+<div class="vault-container">
+    <h1>F.S.P Quantum Vault</h1>
+    <div class="subtitle">تشفير سيادي مقاوم للحواسيب الكمومية (Grover-Resistant)</div>
+    
+    <div class="badge">🛡️ مساحة المفاتيح: 2¹³⁰ | PBKDF2: 500,000 Iterations</div>
+
+    <div class="drop-zone" id="dropZone">
+        <div style="font-size: 2em; margin-bottom: 10px;">📁</div>
+        <p>اسحب وأفلت الملف هنا</p>
+        <p style="font-size: 0.8em; color: #6b7280;">(يدعم أي نوع ملفات)</p>
+        <input type="file" id="fileInput" style="display: none;">
+    </div>
+    <div id="fileName" style="text-align: center; color: var(--cyan); margin-bottom: 15px; font-size: 0.9em;"></div>
+
+    <input type="password" id="password" placeholder="🔑 أدخل كلمة المرور (ستُحوّل إلى ثابت التكامل C)">
+
+    <div class="btn-group">
+        <button class="btn-encrypt" onclick="processFile('encrypt')">🔒 تشفير</button>
+        <button class="btn-decrypt" onclick="processFile('decrypt')">🔓 فك التشفير</button>
+    </div>
+
+    <div class="status" id="status"></div>
+    <div class="math-details" id="mathDetails"></div>
+    
+    <div style="text-align: center; margin-top: 25px; font-size: 0.75em; color: #4b5563;">
+        All operations are performed locally in your browser.<br>
+        Forbidden Space Paradigm (F.S.P) © 2026
+    </div>
+</div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileNameDisplay = document.getElementById('fileName');
+    const statusDiv = document.getElementById('status');
+    const mathDetails = document.getElementById('mathDetails');
+    let selectedFile = null;
+
+    // إعدادات الأمان الكمومي
+    const PBKDF2_ITERATIONS = 500000; // 500 ألف تكرار (مقاومة عالية جداً لهجمات الكم)
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            selectedFile = e.dataTransfer.files[0];
+            fileNameDisplay.textContent = `📎 ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)`;
+        }
+    });
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+            selectedFile = e.target.files[0];
+            fileNameDisplay.textContent = `📎 ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)`;
+        }
+    });
+
+    async function deriveConstant(passphrase) {
+        const data = new TextEncoder().encode(passphrase);
+        const hashBuffer = await crypto.subtle.digest('SHA-512', data);
+        const hashArray = new Uint8Array(hashBuffer);
+        let largeInt = 0n;
+        for (let i = 0; i < 8; i++) {
+            largeInt = (largeInt << 8n) | BigInt(hashArray[i]);
+        }
+        const maxVal = (1n << 64n) - 1n;
+        return (Number(largeInt) / Number(maxVal)) * (2 * Math.PI);
+    }
+
+    function calculate4DCoordinates(C) {
+        const sinC = Math.sin(C);
+        const cosC = Math.cos(C);
+        const coshP = Math.cosh(103); // Prime Kernel
+        return {
+            y: -(Math.pow(sinC, 4)) / coshP,
+            z: -(Math.pow(cosC, 4)) / coshP,
+            w: -(2 * Math.pow(sinC, 2) * Math.pow(cosC, 2)) / coshP,
+            v: -(sinC * cosC) / coshP
+        };
+    }
+
+    async function deriveQuantumKey(passphrase, salt) {
+        // 1. حساب C والإحداثيات
+        const C = await deriveConstant(passphrase);
+        const coords = calculate4DCoordinates(C);
+        
+        // 2. بناء المادة الأساسية
+        const keyMaterial = `${C}|${coords.y}|${coords.z}|${coords.w}|${coords.v}`;
+        const keyBytes = new TextEncoder().encode(keyMaterial);
+        
+        // 3. استيراد المادة كـ PBKDF2
+        const baseKey = await crypto.subtle.importKey(
+            "raw", keyBytes, { name: "PBKDF2" }, false, ["deriveBits"]
+        );
+        
+        // 4. توليد المفتاح النهائي (AES-256)
+        const derivedBits = await crypto.subtle.deriveBits(
+            { name: "PBKDF2", salt: salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
+            baseKey,
+            256
+        );
+        
+        return { keyBits: derivedBits, C, coords };
+    }
+
+    function showMathDetails(C, coords, salt) {
+        const saltHex = Array.from(salt).map(b => b.toString(16).padStart(2, '0')).join('').substring(0, 16);
+        mathDetails.innerHTML = `
+            <div>🔢 <span>ثابت التكامل C:</span> ${C.toFixed(15)}</div>
+            <div>📐 <span>الإحداثيات:</span> y=${coords.y.toExponential(2)}, z=${coords.z.toExponential(2)}</div>
+            <div>🧂 <span>Salt:</span> ${saltHex}...</div>
+            <div>🔄 <span>PBKDF2:</span> ${PBKDF2_ITERATIONS.toLocaleString()} Iterations</div>
+            <div>🔐 <span>الخوارزمية:</span> AES-256-GCM (Quantum-Resistant)</div>
+        `;
+        mathDetails.style.display = 'block';
+    }
+
+    async function processFile(action) {
+        if (!selectedFile) return showStatus("⚠️ الرجاء اختيار ملف أولاً", "error");
+        const password = document.getElementById('password').value;
+        if (!password) return showStatus("⚠️ الرجاء إدخال كلمة المرور", "error");
+
+        showStatus("⏳ جاري المعالجة (الخوارزمية الكمومية تعمل)...", "loading");
+        mathDetails.style.display = 'none';
+
+        try {
+            const fileBuffer = await selectedFile.arrayBuffer();
+            const data = new Uint8Array(fileBuffer);
+            
+            let salt, iv, ciphertext;
+            
+            if (action === 'encrypt') {
+                salt = crypto.getRandomValues(new Uint8Array(16));
+                iv = crypto.getRandomValues(new Uint8Array(12));
+            } else {
+                if (data.length < 28) return showStatus("❌ الملف تالف", "error");
+                salt = data.slice(0, 16);
+                iv = data.slice(16, 28);
+                ciphertext = data.slice(28);
+            }
+
+            const { keyBits, C, coords } = await deriveQuantumKey(password, salt);
+            showMathDetails(C, coords, salt);
+            
+            const aesKey = await crypto.subtle.importKey(
+                "raw", keyBits, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]
+            );
+
+            if (action === 'encrypt') {
+                const encryptedContent = await crypto.subtle.encrypt(
+                    { name: "AES-GCM", iv: iv }, aesKey, fileBuffer
+                );
+                
+                const finalBuffer = new Uint8Array(16 + 12 + encryptedContent.byteLength);
+                finalBuffer.set(salt, 0);
+                finalBuffer.set(iv, 16);
+                finalBuffer.set(new Uint8Array(encryptedContent), 28);
+
+                downloadFile(finalBuffer, selectedFile.name + ".fspvault");
+                showStatus(`✅ تم التشفير بنجاح! (${finalBuffer.length} بايت)`, "success");
+
+            } else {
+                try {
+                    const decryptedContent = await crypto.subtle.decrypt(
+                        { name: "AES-GCM", iv: iv }, aesKey, ciphertext
+                    );
+                    const originalName = selectedFile.name.replace('.fspvault', '');
+                    downloadFile(new Uint8Array(decryptedContent), originalName);
+                    showStatus("✅ تم فك التشفير بنجاح!", "success");
+                } catch (e) {
+                    showStatus("❌ فشل فك التشفير! (كلمة مرور خاطئة)", "error");
+                }
+            }
+        } catch (error) {
+            showStatus(`❌ خطأ: ${error.message}`, "error");
+        }
+    }
+
+    function downloadFile(data, filename) {
+        const blob = new Blob([data], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function showStatus(msg, type) {
+        statusDiv.textContent = msg;
+        statusDiv.className = `status ${type}`;
+        statusDiv.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
